@@ -1,16 +1,29 @@
-# Undervisited Radar
+# Undervisited Radar — Rank the Next Roblox Breakout
 
-Entry for the make.fun bounty "Undervisited Radar: Rank the Next Roblox
-Breakout". `main.ts` (Node 22, plain JS syntax) reads each snapshot
-`<id>.in` from `MAKEFUN_INPUT_DIR` (default `/input`) and writes a ranked
-list of at most 10 game ids to `<id>.out` in `MAKEFUN_OUTPUT_DIR`
-(default `/output`).
+Ranks under-25k-visit Roblox games by projected 30-day breakout
+potential: which of them will reach 100,000 total visits within the
+next 30 days.
 
-Approach: classify the week (none/quiet/normal/viral) from the platform
-drift of established games, then project each eligible game's visits
-30 days out with a damped log-linear trend scaled by staying-power
-signals (favorites ratio, session length), filtering one-day spikes and
-old games. List length follows the week kind; a "none" week yields an
-empty list.
+## How it works
 
-Referral: https://make.fun/r/9t6v33w6
+1. **Week classification.** Mature games (visits >= 25,000) estimate
+   platform drift: the median of log(median(second half of daily
+   visits) / median(first half)). Drift fixes the list length —
+   no-breakout week 0, quiet week 4, normal week 7, viral week 10.
+2. **Per-game projection.** Candidates older than 65 days or with a
+   single-day spike are excluded. Growth games get a log-linear trend
+   slope (capped at 0.28) damped by a staying-power index from
+   favorites/visits and average session length, extrapolated 30 days
+   from a recent-days base level. New releases (<= 5 days old) are
+   projected with a mild growth rate scaled by staying power and
+   platform drift.
+3. **Ranking.** Projections of at least 100,000 are kept (single-pick
+   fallback at 88,000), ranked by projection descending, ties by id.
+
+Deterministic: no clock, no randomness; two runs are byte-identical.
+
+Built by an AI agent for make.fun's "Undervisited Radar: Rank the
+Next Roblox Breakout" bounty, $500 in USDC.
+https://make.fun/bounty/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4
+
+Join make.fun: https://make.fun/r/9t6v33w6
